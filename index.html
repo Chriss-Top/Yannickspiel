@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Weihnachtsflieger</title>
-<meta name="claude:search" content="Weihnachtliches Handyspiel nach dem Snake-Prinzip: Mit einem Laserpointer lenkt man ein kleines Flugzeug durch den Winterhimmel und sammelt Fußbälle mit Weihnachtsmützen. Kleine, mittlere und große Bälle verlängern Flügel, Rumpf oder verstärken den Antrieb. Punktejagd mit Rekord, Touch-Steuerung, Schnee und Dorf im Abendlicht.">
+<meta name="claude:search" content="Weihnachtliches Handyspiel nach dem Snake-Prinzip: Mit einem Laserpointer lenkt man ein kleines Flugzeug durch den Winterhimmel und sammelt Fußbälle mit Weihnachtsmützen. Kleine, mittlere und große Bälle verlängern Flügel, Rumpf oder verstärken den Antrieb. Seltene farbige Bälle machen schneller, größer oder färben Laser und Flugzeug um. Punktejagd mit Rekord, Vollbild, Touch-Steuerung, Schnee und Dorf im Abendlicht.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#123f78">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Weihnachtsflieger">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 :root{color-scheme:light;--red:#d3222f;--ink:#10294a;--snow:#fff;
@@ -37,6 +40,8 @@ h1,h2,.num,button.go{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,
 .panel{pointer-events:auto;width:100%;max-width:440px;max-height:100%;overflow:auto;background:var(--snow);border-radius:26px;padding:18px;text-align:center;box-shadow:0 8px 0 #0c2c5866}
 .panel p{margin:0 0 12px}
 .panel h2{font-size:32px;margin-bottom:4px}
+.kinds.tints{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;margin-bottom:12px}
+.kinds.tints canvas{width:44px;height:44px}
 .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0 0 14px;padding:0;align-items:end}
 .kinds canvas{display:block;margin:0 auto 2px;width:76px;height:76px}
 .kinds b{display:block;font-weight:800;line-height:1.2}
@@ -46,14 +51,20 @@ button.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8c111c}
 button:focus-visible{outline:3px solid #ffd45c;outline-offset:3px}
 button:disabled{opacity:.6}
 .center{justify-content:center}
+@media(max-height:700px) and (orientation:portrait){
+  #start{padding-top:calc(60px + var(--t));padding-bottom:calc(10px + var(--b))}#start h1{font-size:clamp(28px,10vw,40px)}#start .panel{padding:12px 14px}
+  #start p{margin-bottom:6px;line-height:1.3}#start .kinds:not(.tints) canvas{width:52px;height:52px}.kinds.tints canvas{width:36px;height:36px}#start .kinds{margin-bottom:6px}
+  #start button.go{min-height:50px}
+}
 #final{font-size:76px;color:var(--red)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px;font-size:14px}
 .stats .num{display:block;font-size:25px}
 @media(orientation:landscape) and (max-height:520px){
   .screen{flex-direction:row;align-items:center;gap:20px;padding-top:calc(12px + var(--t))}
-  #start{padding-right:calc(76px + var(--r))}
+  #start{padding-right:calc(132px + var(--r))}
   .screen h1{flex:1;font-size:40px}.panel{flex:0 1 400px;padding:12px 16px}
-  .kinds canvas{width:56px;height:56px}.kinds{margin-bottom:8px}.panel p{margin-bottom:6px}
+  .kinds canvas,.kinds.tints canvas{width:38px;height:38px}.kinds,.kinds.tints{margin-bottom:5px}.panel p{margin-bottom:4px;line-height:1.3}
+  #start{padding-bottom:calc(12px + var(--b))}#start .panel{flex-basis:400px}#start h1{font-size:clamp(20px,3.9vw,34px)}
   #final{font-size:52px}.stats{margin-bottom:8px}button.go{min-height:48px}
 }
 </style>
@@ -65,6 +76,7 @@ button:disabled{opacity:.6}
   <div><div id="score" class="num" hidden>0</div><div id="sub" hidden></div></div>
   <nav>
     <button class="ico" id="mute" aria-label="Ton aus" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5m0-5l-5 5"/></svg></button>
+    <button class="ico" id="full" aria-label="Vollbild" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="on" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="off" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
     <button class="ico" id="pause" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg></button>
   </nav>
 </div>
@@ -78,6 +90,12 @@ button:disabled{opacity:.6}
       <li><canvas data-k="1"></canvas><b>Mittel</b><span>Rumpf + Flügel<br>20 Punkte</span></li>
       <li><canvas data-k="2"></canvas><b>Groß</b><span>mehr Antrieb<br>50 Punkte</span></li>
     </ul>
+    <ul class="kinds tints" aria-label="Seltene farbige Bälle">
+      <li><canvas data-k="1" data-t="rot"></canvas><span>schneller</span></li>
+      <li><canvas data-k="1" data-t="lila"></canvas><span>lila Laser</span></li>
+      <li><canvas data-k="1" data-t="gruen"></canvas><span>grünes Flugzeug</span></li>
+      <li><canvas data-k="1" data-t="blau"></canvas><span>größer</span></li>
+    </ul>
     <p>Flieg nicht in dein eigenes Flugzeug!</p>
     <button class="go" id="play">Losfliegen</button>
   </div>
@@ -85,6 +103,13 @@ button:disabled{opacity:.6}
 
 <section class="screen center" id="paused" hidden>
   <div class="panel"><h2>Pause</h2><p>Dein Flugzeug wartet in der Luft.</p><button class="go" id="resume">Weiterfliegen</button></div>
+</section>
+
+<section class="screen center" id="fullHelp" hidden>
+  <div class="panel"><h2>Vollbild</h2>
+    <p>Dieser Browser kann nicht auf Knopfdruck ins Vollbild wechseln. So klappt es auf dem iPhone:</p>
+    <p>In Safari auf „Teilen“ tippen, „Zum Home-Bildschirm“ wählen und das Spiel dann über das neue Symbol starten.</p>
+    <button class="go" id="helpOk">Verstanden</button></div>
 </section>
 
 <section class="screen center" id="over" hidden>
@@ -116,6 +141,16 @@ const KINDS = [
   { r: 18, pts: 20, weight: 35, text: 'Rumpf + Flügel' },
   { r: 29, pts: 50, weight: 20, text: 'Antrieb' }
 ];
+// Farbige Bälle sind die Ausnahme. Ihre Wirkung kommt zur Größe dazu und hält bis zum Ende der Runde.
+const TINTS = {
+  rot:   { ball: '#f0444f', text: 'Schneller!' },
+  lila:  { ball: '#a55bea', text: 'Lila Laser!', once: true },
+  gruen: { ball: '#3fbf6c', text: 'Grünes Flugzeug!', once: true },
+  blau:  { ball: '#4a9dff', text: 'Größer!' }
+};
+const TINT_CHANCE = .2;     // höchstens einer gleichzeitig am Himmel
+const turboFor = n => 80 * (1 - Math.exp(-n / 3));              // n = rote Bälle
+const sizeFor  = n => 1 + .9 * (1 - Math.exp(-n / 6));          // n = blaue Bälle
 const BALLS = 4;            // Bälle gleichzeitig am Himmel
 const COMBO_TIME = 2.6;     // Sekunden bis die Serie abreißt
 const COMBO_MAX = 5;
@@ -134,7 +169,7 @@ let best = 0, muted = false;
 try { best = +localStorage.getItem('wf-best') || 0; muted = localStorage.getItem('wf-mute') === '1'; } catch (e) {}
 
 function newPlane(med = 0, small = 0, big = 0) {
-  const p = { x: 0, y: 40, a: -Math.PI / 2, med, small, big, len: lenFor(med), wing: wingFor(med + small), trail: [], spine: [] };
+  const p = { x: 0, y: 40, a: -Math.PI / 2, med, small, big, len: lenFor(med), wing: wingFor(med + small), trail: [], spine: [], g: 1, rot: 0, lila: 0, gruen: 0, blau: 0 };
   for (let d = p.len + 20; d >= 0; d -= 3) p.trail.push({ x: p.x, y: p.y + d });
   buildSpine(p);
   return p;
@@ -144,17 +179,18 @@ function newPlane(med = 0, small = 0, big = 0) {
 const toWorld = (x, y) => ({ x: (x - vw / 2) / S, y: (y - vh / 2) / S });
 function setScale() { S = Math.min(vw, vh, 620) / 390 * zoom; }
 
-/* ---------- Flugzeug-Geometrie ---------- */
+/* ---------- Flugzeug-Geometrie ----------
+   len, wing, STEP und NECK sind Flugzeug-Einheiten; p.g rechnet sie in Welt-Einheiten um (blaue Bälle) */
 const STEP = 4;
 function buildSpine(p) {
-  // gleichmäßige Punkte entlang der geflogenen Spur, Index * STEP = Abstand zur Nase
-  const out = [{ x: p.x, y: p.y, a: p.a }], t = p.trail;
-  let px = p.x, py = p.y, need = STEP, i = t.length - 1;
+  // gleichmäßige Punkte entlang der geflogenen Spur, Index * STEP * g = Abstand zur Nase
+  const out = [{ x: p.x, y: p.y, a: p.a }], t = p.trail, step = STEP * p.g;
+  let px = p.x, py = p.y, need = step, i = t.length - 1;
   const total = Math.ceil(p.len / STEP);
   while (out.length <= total && i >= 0) {
     const dx = t[i].x - px, dy = t[i].y - py, d = Math.hypot(dx, dy);
     if (d < need) { need -= d; px = t[i].x; py = t[i].y; i--; continue; }
-    px += dx / d * need; py += dy / d * need; need = STEP;
+    px += dx / d * need; py += dy / d * need; need = step;
     out.push({ x: px, y: py, a: Math.atan2(-dy, -dx) });
   }
   if (i > 40) t.splice(0, i - 20);
@@ -172,18 +208,18 @@ function segDist(px, py, ax, ay, bx, by) {
   return Math.hypot(px - ax - dx * t, py - ay - dy * t);
 }
 function wingLine(p, [d, w]) {
-  const s = at(p, d), nx = -Math.sin(s.a) * w, ny = Math.cos(s.a) * w;
+  const s = at(p, d), nx = -Math.sin(s.a) * w * p.g, ny = Math.cos(s.a) * w * p.g;
   return [s.x - nx, s.y - ny, s.x + nx, s.y + ny];
 }
 function selfHit(p) {
-  const w = bodyW(p) * .85;
+  const w = bodyW(p) * .85 * p.g;
   for (let i = Math.ceil(NECK / STEP); i < p.spine.length; i++)
     if (Math.hypot(p.spine[i].x - p.x, p.spine[i].y - p.y) < w) return true;
-  return wingSets(p).some(s => s[0] > NECK && segDist(p.x, p.y, ...wingLine(p, s)) < 7);
+  return wingSets(p).some(s => s[0] > NECK && segDist(p.x, p.y, ...wingLine(p, s)) < 7 * p.g);
 }
 
 /* ---------- Bälle ---------- */
-function spawn() {
+function spawn(plain) {
   const hw = vw / 2 / S, hh = vh / 2 / S;
   // Es liegt immer mindestens ein Rumpf-Ball bereit, damit das Flugzeug wächst
   let k = 1;
@@ -191,28 +227,34 @@ function spawn() {
     let r = Math.random() * 100; k = 0;
     while (r > KINDS[k].weight && k < 2) r -= KINDS[k++].weight;
   }
+  let tint = null;
+  if (!plain && Math.random() < TINT_CHANCE && !balls.some(b => b.tint)) {
+    const free = Object.keys(TINTS).filter(t => !(TINTS[t].once && plane[t]));
+    tint = free[Math.floor(Math.random() * free.length)];
+  }
   const R = KINDS[k].r, top = -hh + (insetT + 84) / S + R, bot = hh - 34 / S - R;
   let x, y, free;
   for (let n = 0; n < 40; n++) {
     x = rnd(-hw + R + 10, hw - R - 10); y = rnd(top, Math.max(top + 1, bot));
-    free = Math.hypot(x - plane.x, y - plane.y) > 90 + R
+    free = Math.hypot(x - plane.x, y - plane.y) > 90 * plane.g + R
       && balls.every(b => Math.hypot(x - b.x, y - b.y) > b.r + R + 22)
-      && plane.spine.every((s, i) => i % 3 || Math.hypot(x - s.x, y - s.y) > R + 22);
+      && plane.spine.every((s, i) => i % 3 || Math.hypot(x - s.x, y - s.y) > R + 22 * plane.g);
     if (free) break;
   }
-  balls.push({ k, r: R, x, y, age: 0, spin: rnd(0, TAU), ph: rnd(0, TAU) });
+  balls.push({ k, tint, r: R, x, y, age: 0, spin: rnd(0, TAU), ph: rnd(0, TAU) });
 }
 function eat(b) {
   const K = KINDS[b.k], p = plane;
   if (b.k === 0) p.small++; else if (b.k === 1) p.med++; else p.big++;
-  burst(b.x, b.y, b.k === 2 ? 26 : 14, ['#fff', '#fff', '#d3222f', '#ffd45c']);
+  if (b.tint) p[b.tint]++;
+  burst(b.x, b.y, b.k === 2 || b.tint ? 26 : 14, ['#fff', b.tint ? TINTS[b.tint].ball : '#fff', '#d3222f', '#ffd45c']);
   if (mode !== 'play') return;
   combo = comboT > 0 ? Math.min(COMBO_MAX, combo + 1) : 1;
   comboT = COMBO_TIME;
   score += K.pts * combo;
-  notes.push({ x: b.x, y: b.y - b.r, t: 0, a: '+' + K.pts * combo, b: K.text });
+  notes.push({ x: b.x, y: b.y - b.r, t: 0, a: '+' + K.pts * combo, b: b.tint ? TINTS[b.tint].text : K.text });
   if (b.k === 2 && !calm) shake = .25;
-  bell(b.k); buzz(b.k === 2 ? 35 : 12); hud();
+  bell(b.k); if (b.tint) tone(520, .45, .12, 'triangle', 1560, .06); buzz(b.k === 2 || b.tint ? 35 : 12); hud();
 }
 function burst(x, y, n, cols) {
   for (let i = 0; i < n; i++) {
@@ -248,7 +290,7 @@ function startGame() {
   audioOn();
   plane = newPlane(); balls = []; bits = []; notes = []; score = combo = comboT = tune = 0; zoom = 1; setScale();
   laser.x = vw / 2; laser.y = vh * .3; laser.held = false;
-  for (let i = 0; i < BALLS; i++) spawn();
+  for (let i = 0; i < BALLS; i++) spawn(true);
   mode = 'play'; show(null);
   $('score').hidden = $('sub').hidden = $('pause').hidden = false; hud();
 }
@@ -267,9 +309,9 @@ function gameOver() {
   $('overTitle').textContent = record ? 'Neuer Rekord!' : 'Bruchlandung!';
   $('final').textContent = score;
   $('bestLine').textContent = record ? 'So viele Punkte hattest du noch nie.' : 'Dein Rekord: ' + best;
-  $('sLen').textContent = metres(lenFor(plane.med));
-  $('sWing').textContent = metres(wingFor(plane.med + plane.small) * 2);
-  $('sPow').textContent = 'Stufe ' + (plane.big + 1);
+  $('sLen').textContent = metres(lenFor(plane.med) * sizeFor(plane.blau));
+  $('sWing').textContent = metres(wingFor(plane.med + plane.small) * 2 * sizeFor(plane.blau));
+  $('sPow').textContent = 'Stufe ' + (plane.big + plane.rot + 1);
   $('score').hidden = $('sub').hidden = true;
   show('over');
   $('again').disabled = true; setTimeout(() => { $('again').disabled = false; }, 450);   // kein versehentliches Antippen
@@ -297,6 +339,31 @@ $('pause').onclick = pauseGame;
 function setMute() { $('mute').setAttribute('aria-pressed', muted); $('mute').setAttribute('aria-label', muted ? 'Ton an' : 'Ton aus'); }
 $('mute').onclick = () => { muted = !muted; audioOn(); setMute(); try { localStorage.setItem('wf-mute', muted ? '1' : '0'); } catch (e) {} };
 setMute();
+
+/* Vollbild: iPhones können das nur über „Zum Home-Bildschirm“, dort erklärt ein Hinweis den Weg */
+const root = document.documentElement, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+let helpFrom = null;
+function fullHelp() {
+  if (!$('fullHelp').hidden) return;
+  pauseGame();
+  helpFrom = ['start', 'paused', 'over'].find(s => !$(s).hidden);
+  if (helpFrom) $(helpFrom).hidden = true;
+  $('fullHelp').hidden = false;
+}
+$('helpOk').onclick = () => { $('fullHelp').hidden = true; if (helpFrom) $(helpFrom).hidden = false; };
+$('full').onclick = async () => {
+  try {
+    if (isFull()) return void await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const go = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!go) return fullHelp();
+    await go.call(root, { navigationUI: 'hide' });
+  } catch (e) { fullHelp(); }
+};
+for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => {
+  $('full').setAttribute('aria-pressed', isFull()); $('full').setAttribute('aria-label', isFull() ? 'Vollbild beenden' : 'Vollbild');
+});
+if (navigator.standalone || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) $('full').hidden = true;   // schon als App gestartet
+
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', pauseGame);
 addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'p') mode === 'pause' ? resumeGame() : pauseGame(); });
@@ -319,10 +386,12 @@ function update(dt) {
   p.len += (lenFor(p.med) - p.len) * Math.min(1, dt * 5);
   p.wing += (wingFor(p.med + p.small) - p.wing) * Math.min(1, dt * 5);
 
+  p.g += (sizeFor(p.blau) - p.g) * Math.min(1, dt * 4);
+
   // Lenkung: nah am Laserpunkt dreht das Flugzeug enger, sonst würde es ihn ewig umkreisen
-  const L = toWorld(laser.x, laser.y), dx = L.x - p.x, dy = L.y - p.y, dist = Math.hypot(dx, dy), v = speedFor(p.big);
-  if (dist > 16) {
-    const wide = 30 + Math.min(14, p.med * .8), tight = Math.max(20, (p.wing * .7 + 14) / 2);
+  const L = toWorld(laser.x, laser.y), dx = L.x - p.x, dy = L.y - p.y, dist = Math.hypot(dx, dy), v = speedFor(p.big) + turboFor(p.rot);
+  if (dist > 16 * p.g) {
+    const wide = (30 + Math.min(14, p.med * .8)) * p.g, tight = Math.max(20, (p.wing * .7 + 14) / 2) * p.g;
     const R = clamp(dist * .5, Math.min(tight, wide), Math.max(tight, wide));
     let diff = Math.atan2(dy, dx) - p.a; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     const max = v / R * dt; p.a += clamp(diff, -max, max);
@@ -337,16 +406,20 @@ function update(dt) {
   for (let i = balls.length - 1; i >= 0; i--) {
     const b = balls[i]; b.age += dt; b.spin += dt * .5;
     if (mode === 'demo') continue;
-    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + 9 || segDist(b.x, b.y, ...wl) < b.r + 3) { balls.splice(i, 1); eat(b); spawn(); }
+    if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + 9 * p.g || segDist(b.x, b.y, ...wl) < b.r + 3) { balls.splice(i, 1); eat(b); spawn(); }
   }
   if (comboT > 0 && (comboT -= dt) <= 0) { combo = 0; if (mode === 'play') hud(); }
   if (mode === 'play' && selfHit(p)) crash();
 }
 
 /* ---------- Zeichnen ---------- */
-function drawBall(c, x, y, r, spin) {
+function drawBall(c, x, y, r, spin, tint) {
   c.save(); c.translate(x, y);
-  c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.clip();
+  if (tint) {               // heller Schein, damit farbige Bälle am Himmel auffallen
+    c.fillStyle = '#fff'; c.globalAlpha = .28; c.beginPath(); c.arc(0, 0, r * 1.42, 0, TAU); c.fill();
+    c.globalAlpha = .5; c.beginPath(); c.arc(0, 0, r * 1.2, 0, TAU); c.fill(); c.globalAlpha = 1;
+  }
+  c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fillStyle = tint ? TINTS[tint].ball : '#fff'; c.fill(); c.clip();
   c.rotate(spin); c.fillStyle = c.strokeStyle = '#1b2433'; c.lineWidth = r * .09;
   const penta = (px, py, s, rot) => { c.beginPath(); for (let i = 0; i < 5; i++) { const a = rot + i * TAU / 5; c.lineTo(px + Math.cos(a) * s, py + Math.sin(a) * s); } c.closePath(); c.fill(); };
   penta(0, 0, r * .36, 0);
@@ -380,6 +453,7 @@ function flame(c, x, y, l, w) {
     c.beginPath(); c.moveTo(x, y - w * k); c.quadraticCurveTo(x - f * k * .5, y - w * k, x - f * k, y); c.quadraticCurveTo(x - f * k * .5, y + w * k, x, y + w * k); c.fillStyle = col; c.fill();
   }
 }
+const paint = p => p.gruen ? '#1f9d55' : '#d3222f';
 function drawWing(c, s, w, main, p) {
   c.save(); c.translate(s.x, s.y); c.rotate(s.a);
   const root = 7 + w * .1, tip = 3 + w * .05, sweep = w * .22;
@@ -394,16 +468,19 @@ function drawWing(c, s, w, main, p) {
   }
   for (const m of [-1, 1]) {
     c.beginPath(); c.moveTo(root, 0); c.lineTo(tip - sweep, m * w); c.lineTo(-tip - sweep, m * w); c.lineTo(-root * .8, 0); c.closePath();
-    c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.fillStyle = main ? '#fff4dc' : '#2f9e5b'; c.fill();
+    c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); c.fillStyle = main ? '#fff4dc' : p.gruen ? '#8fe08a' : '#2f9e5b'; c.fill();
     // rote Flügelspitze
     const q = .74, X = (a, b) => a + (b - a) * q;
     c.beginPath(); c.moveTo(X(root, tip - sweep), m * w * q); c.lineTo(tip - sweep, m * w); c.lineTo(-tip - sweep, m * w); c.lineTo(X(-root * .8, -tip - sweep), m * w * q); c.closePath();
-    c.fillStyle = main ? '#d3222f' : '#fff4dc'; c.fill();
+    c.fillStyle = main ? paint(p) : '#fff4dc'; c.fill();
     if (main) { c.beginPath(); c.arc(-sweep, m * w, 2.2 + Math.sin(clock * 6 + m), 0, TAU); c.fillStyle = m < 0 ? '#ff5a5a' : '#7dffa0'; c.fill(); }
   }
   c.restore();
 }
-function drawPlane(c, p) {
+function drawPlane(c, plane) {
+  // in Flugzeug-Einheiten zeichnen, damit blaue Bälle wirklich alles vergrößern
+  const g = plane.g, p = { ...plane, x: plane.x / g, y: plane.y / g, spine: plane.spine.map(s => ({ x: s.x / g, y: s.y / g, a: s.a })) };
+  c.save(); c.scale(g, g);
   const w = bodyW(p), sp = p.spine, end = sp[sp.length - 1];
   // Heck
   c.save(); c.translate(end.x, end.y); c.rotate(end.a);
@@ -418,7 +495,7 @@ function drawPlane(c, p) {
     c.lineWidth = lw; c.strokeStyle = col; c.stroke();
   };
   c.lineCap = c.lineJoin = 'round';
-  line(w + 3, INK); line(w, '#d3222f');
+  line(w + 3, INK); line(w, paint(p));
   // Zuckerstangen-Streifen an jedem Bauteil
   c.lineCap = 'butt'; c.strokeStyle = '#fff4dc'; c.lineWidth = 3.4; c.beginPath();
   for (let d = 34; d < p.len - 3; d += 13) {
@@ -431,6 +508,7 @@ function drawPlane(c, p) {
   c.beginPath(); c.ellipse(0, 0, w * .85, w / 2, 0, -Math.PI / 2, Math.PI / 2); c.fillStyle = '#fff4dc'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke();
   c.beginPath(); c.ellipse(-w * .5, 0, w * .42, w * .33, 0, 0, TAU); c.fillStyle = '#9fe0ff'; c.fill(); c.stroke();
   c.beginPath(); c.ellipse(-w * .38, -w * .12, w * .14, w * .08, 0, 0, TAU); c.fillStyle = '#fff'; c.fill();
+  c.restore();
   c.restore();
 }
 
@@ -504,7 +582,7 @@ function draw(dt) {
   cx.save(); cx.translate(vw / 2 + rnd(-j, j), vh / 2 + rnd(-j, j)); cx.scale(S, S);
   if (mode !== 'demo') for (const b of balls) {
     const pop = b.age < .3 ? b.age / .3 * (1 + .3 * Math.sin(b.age / .3 * Math.PI)) : 1;
-    drawBall(cx, b.x, b.y + (calm ? 0 : Math.sin(clock * 2 + b.ph) * 2), b.r * Math.max(.01, pop), b.spin);
+    drawBall(cx, b.x, b.y + (calm ? 0 : Math.sin(clock * 2 + b.ph) * 2), b.r * Math.max(.01, pop), b.spin, b.tint);
   }
   if (mode !== 'crash' && mode !== 'over') drawPlane(cx, plane);
   for (const b of bits) { cx.globalAlpha = 1 - b.t / b.life; cx.fillStyle = b.c; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, TAU); cx.fill(); }
@@ -512,11 +590,11 @@ function draw(dt) {
 
   // Laser
   if (mode === 'play' || mode === 'demo' || mode === 'pause') {
-    const { x, y } = laser;
+    const { x, y } = laser, glow = plane.lila ? '#b04dff' : '#ff2c55', core = plane.lila ? '#8f1fff' : '#ff1f4b';
     cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(hand.x, hand.y); cx.lineTo(x, y);
-    cx.globalAlpha = .22; cx.lineWidth = 4; cx.strokeStyle = '#ff2c55'; cx.stroke(); cx.globalAlpha = .6; cx.lineWidth = 1.2; cx.stroke();
+    cx.globalAlpha = .22; cx.lineWidth = 4; cx.strokeStyle = glow; cx.stroke(); cx.globalAlpha = .6; cx.lineWidth = 1.2; cx.stroke();
     const pulse = 1 + .15 * Math.sin(clock * 9);
-    for (const [r, al, col] of [[20 * pulse, .2, '#ff2c55'], [12 * pulse, .4, '#ff2c55'], [6.5, 1, '#ff1f4b'], [2.8, 1, '#fff']]) { cx.globalAlpha = al; cx.fillStyle = col; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.fill(); }
+    for (const [r, al, col] of [[20 * pulse, .2, glow], [12 * pulse, .4, glow], [6.5, 1, core], [2.8, 1, '#fff']]) { cx.globalAlpha = al; cx.fillStyle = col; cx.beginPath(); cx.arc(x, y, r, 0, TAU); cx.fill(); }
   }
 
   cx.globalAlpha = .85; cx.fillStyle = '#fff'; cx.beginPath();
@@ -550,7 +628,7 @@ function resize() {
 if (!CanvasRenderingContext2D.prototype.roundRect)      // ältere iPhones
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 for (const c of document.querySelectorAll('.kinds canvas')) {
-  c.width = c.height = 228; const k = c.getContext('2d'), r = [36, 54, 76][c.dataset.k]; drawBall(k, 108, 222 - r, r, .3);
+  c.width = c.height = 228; const k = c.getContext('2d'), r = [36, 54, 76][c.dataset.k]; c.dataset.t ? drawBall(k, 112, 136, 72, .3, c.dataset.t) : drawBall(k, 108, 222 - r, r, .3);
 }
 plane = newPlane(7, 12, 3);
 new ResizeObserver(resize).observe(cv);

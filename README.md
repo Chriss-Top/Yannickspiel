@@ -9,6 +9,9 @@ kleines Flugzeug durch den Winterhimmel und sammelst Fußbälle mit Weihnachtsm�
 | Mittel | 20 | längerer Rumpf und längere Flügel |
 | Groß | 50 | stärkerer Antrieb (schneller) |
 
+Weiße Bälle sind der Standard. Selten taucht ein farbiger Ball auf, dessen Wirkung zusätzlich gilt und bis zum
+Ende der Runde bleibt: Rot macht schneller, Lila färbt den Laser, Grün das Flugzeug, Blau vergrößert das Flugzeug.
+
 - Finger ziehen bewegt den Laserpunkt, das Flugzeug fliegt hinterher.
 - Schnell hintereinander gesammelte Bälle multiplizieren die Punkte (bis ×5).
 - Lange Flügel sammeln Bälle auch im Vorbeifliegen ein.
@@ -16,7 +19,9 @@ kleines Flugzeug durch den Winterhimmel und sammelst Fußbälle mit Weihnachtsm�
 
 ## Starten
 
-Das ganze Spiel steckt in `index.html`, ohne Installation oder Build. Zum Spielen auf dem Handy die Datei auf
-einen beliebigen Webspace legen, zum Beispiel GitHub Pages.
+Online spielen: https://chriss-top.github.io/Yannickspiel/
+
+Das Spiel steckt in `index.html`, ohne Installation oder Build. `manifest.json` und die Symbole sorgen dafür, dass
+es vom Startbildschirm aus im Vollbild läuft.
 
 Geschwindigkeit, Wachstum, Punkte und Ballgrößen stehen im Script unter „Spielwerte“.
